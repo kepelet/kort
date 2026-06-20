@@ -37,6 +37,15 @@ final class AppModel {
     /// Show the note name on every key.
     var showKeyLabels = true
 
+    // Keyboard layout customization (trackpad pinch + drag handle).
+    var widthZoom: Double = 1      // 1...6 — horizontal zoom; >1 enables scrolling
+    var keyHeight: Double = 160    // 80...420 — keyboard height in points
+
+    func resetLayout() {
+        widthZoom = 1
+        keyHeight = 160
+    }
+
     // Song + transport
     var song: Song = .odeToJoy
     var mode: PlayMode = .practice

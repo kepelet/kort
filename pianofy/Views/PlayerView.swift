@@ -3,6 +3,8 @@
 //  pianofy
 //
 //  Combines the falling-note waterfall and the keyboard with a transport bar.
+//  The waterfall and keyboard share one horizontal ScrollView so they stay
+//  aligned, and the keyboard can be zoomed (trackpad pinch) and resized.
 //
 
 import SwiftUI
@@ -10,24 +12,79 @@ import SwiftUI
 struct PlayerView: View {
     @Environment(AppModel.self) private var model
 
+    // Values captured at the start of a gesture so it scales smoothly.
+    @State private var committedZoom: Double = 1
+    @State private var committedHeight: Double = 160
+
+    private let handleHeight: CGFloat = 14
+
     var body: some View {
         @Bindable var model = model
 
         VStack(spacing: 0) {
             transportBar
 
-            if model.mode == .freePlay {
-                freePlayBanner
-            } else {
-                NoteWaterfallView()
-            }
+            GeometryReader { geo in
+                let baseWidth = geo.size.width
+                let contentWidth = max(baseWidth, baseWidth * model.widthZoom)
+                let keyH = model.keyHeight
+                let waterfallH = max(geo.size.height - keyH - handleHeight, 80)
 
-            PianoKeyboardView()
-                .frame(height: 160)
+                ScrollView(.horizontal, showsIndicators: true) {
+                    VStack(spacing: 0) {
+                        Group {
+                            if model.mode == .freePlay {
+                                freePlayBanner
+                            } else {
+                                NoteWaterfallView()
+                            }
+                        }
+                        .frame(width: contentWidth, height: waterfallH)
+
+                        heightHandle
+                            .frame(width: contentWidth, height: handleHeight)
+
+                        PianoKeyboardView()
+                            .frame(width: contentWidth, height: keyH)
+                    }
+                }
+                .scrollDisabled(model.widthZoom <= 1.0001)
+                .gesture(zoomGesture)
+            }
         }
         .background(.black)
         .navigationTitle(model.song.title)
     }
+
+    // MARK: - Gestures
+
+    private var zoomGesture: some Gesture {
+        MagnifyGesture()
+            .onChanged { value in
+                model.widthZoom = min(max(committedZoom * value.magnification, 1), 6)
+            }
+            .onEnded { _ in committedZoom = model.widthZoom }
+    }
+
+    /// A grabber bar between the waterfall and keyboard; drag vertically to
+    /// resize the keyboard.
+    private var heightHandle: some View {
+        ZStack {
+            Rectangle().fill(.ultraThinMaterial)
+            Capsule().fill(.secondary).frame(width: 44, height: 4)
+        }
+        .contentShape(Rectangle())
+        .gesture(
+            DragGesture()
+                .onChanged { value in
+                    model.keyHeight = min(max(committedHeight - value.translation.height, 80), 420)
+                }
+                .onEnded { _ in committedHeight = model.keyHeight }
+        )
+        .help("Drag to resize the keyboard")
+    }
+
+    // MARK: - Transport bar
 
     @ViewBuilder
     private var transportBar: some View {
@@ -64,6 +121,15 @@ struct PlayerView: View {
             }
             .toggleStyle(.button)
             .help("Show note names on the keys")
+
+            Button {
+                model.resetLayout()
+                committedZoom = 1
+                committedHeight = 160
+            } label: {
+                Label("\(Int(model.widthZoom * 100))%", systemImage: "arrow.counterclockwise")
+            }
+            .help("Reset keyboard zoom and height (pinch to zoom)")
 
             HStack(spacing: 6) {
                 Image(systemName: "gauge.with.dots.needle.50percent")
