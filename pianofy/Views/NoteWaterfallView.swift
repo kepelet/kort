@@ -1,0 +1,73 @@
+//
+//  NoteWaterfallView.swift
+//  pianofy
+//
+//  The Synthesia-style "note highway": notes fall from the top and reach the
+//  keyboard (the hit line at the bottom) exactly at their start beat. Drawn
+//  with Canvas and aligned to the same KeyboardLayout as the keyboard below.
+//
+
+import SwiftUI
+
+struct NoteWaterfallView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        GeometryReader { geo in
+            let layout = KeyboardLayout(lowNote: model.lowNote,
+                                        highNote: model.highNote,
+                                        width: geo.size.width)
+            let height = geo.size.height
+            let pixelsPerBeat = height / model.lookAheadBeats
+            let playhead = model.playhead
+
+            Canvas { ctx, size in
+                drawLanes(ctx: ctx, size: size, layout: layout)
+
+                for note in model.song.notes {
+                    let beatsUntilHit = note.start - playhead
+                    // Cull notes that are off-screen.
+                    guard note.end - playhead > -0.5,
+                          beatsUntilHit < model.lookAheadBeats + 1 else { continue }
+
+                    let yBottom = height - beatsUntilHit * pixelsPerBeat
+                    let noteHeight = max(note.duration * pixelsPerBeat - 2, 4)
+                    let yTop = yBottom - noteHeight
+
+                    let x = layout.xPosition(of: note.note)
+                    let w = layout.width(of: note.note)
+                    let rect = CGRect(x: x + 1, y: yTop, width: max(w - 2, 1), height: noteHeight)
+                    let shape = Path(roundedRect: rect, cornerRadius: 4)
+
+                    let played = note.start <= playhead
+                    ctx.fill(shape, with: .color(color(for: note, played: played)))
+                    ctx.stroke(shape, with: .color(.white.opacity(0.35)), lineWidth: 1)
+                }
+
+                // Hit line at the keyboard.
+                var hit = Path()
+                hit.move(to: CGPoint(x: 0, y: height - 1))
+                hit.addLine(to: CGPoint(x: size.width, y: height - 1))
+                ctx.stroke(hit, with: .color(.white.opacity(0.6)), lineWidth: 2)
+            }
+            .background(
+                LinearGradient(colors: [Color(white: 0.10), Color(white: 0.04)],
+                               startPoint: .top, endPoint: .bottom)
+            )
+        }
+    }
+
+    /// Subtle vertical guides behind the black-key lanes for readability.
+    private func drawLanes(ctx: GraphicsContext, size: CGSize, layout: KeyboardLayout) {
+        for note in layout.lowNote...layout.highNote where PianoKey.isBlack(note) {
+            let x = layout.xPosition(of: note)
+            let rect = CGRect(x: x, y: 0, width: layout.width(of: note), height: size.height)
+            ctx.fill(Path(rect), with: .color(.white.opacity(0.03)))
+        }
+    }
+
+    private func color(for note: SongNote, played: Bool) -> Color {
+        let base: Color = note.hand == .left ? .orange : .cyan
+        return played ? base.opacity(0.35) : base
+    }
+}
