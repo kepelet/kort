@@ -100,4 +100,31 @@ extension Song {
         let minors = (0..<12).map { scale(rootPitchClass: $0, intervals: minorIntervals, quality: "Minor") }
         return majors + minors
     }()
+
+    // MARK: - Chord drills
+
+    /// (display name, intervals from root) for each chord quality.
+    private static let chordQualities: [(String, [Int])] = [
+        ("Major", [0, 4, 7]),
+        ("Minor", [0, 3, 7]),
+        ("Dominant 7th", [0, 4, 7, 10]),
+        ("Major 7th", [0, 4, 7, 11]),
+        ("Minor 7th", [0, 3, 7, 10]),
+        ("Diminished", [0, 3, 6]),
+    ]
+
+    /// One drill: the same chord quality built on all 12 roots, played in turn.
+    private static func chordDrill(quality: String, intervals: [Int]) -> Song {
+        var notes: [SongNote] = []
+        for pc in 0..<12 {
+            let root = 48 + pc                 // C3 base, so seventh chords stay in range
+            let start = Double(pc) * 1.5
+            for interval in intervals {
+                notes.append(SongNote(note: root + interval, start: start, duration: 1.3, hand: .right))
+            }
+        }
+        return Song(title: "\(quality) Chords", composer: "Chord drill", bpm: 80, notes: notes)
+    }
+
+    static let chordDrills: [Song] = chordQualities.map { chordDrill(quality: $0.0, intervals: $0.1) }
 }

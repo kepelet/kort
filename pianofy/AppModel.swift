@@ -34,6 +34,9 @@ final class AppModel {
     /// Notes currently sounding (from MIDI hardware or mouse).
     var activeNotes: Set<Int> = []
 
+    /// Name of the chord currently being held (live chord detection).
+    var detectedChord: String { ChordDetector.name(for: activeNotes) }
+
     /// Show the note name on every key.
     var showKeyLabels = true
 

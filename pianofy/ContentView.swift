@@ -11,6 +11,7 @@ struct ContentView: View {
     @Environment(AppModel.self) private var model
     @State private var selection: Selection? = .song(Song.library.first!.id)
     @State private var scalesExpanded = false
+    @State private var chordsExpanded = false
 
     enum Selection: Hashable {
         case song(UUID)
@@ -38,6 +39,15 @@ struct ContentView: View {
                     } label: {
                         Label("Scales", systemImage: "folder")
                     }
+
+                    DisclosureGroup(isExpanded: $chordsExpanded) {
+                        ForEach(Song.chordDrills) { drill in
+                            Label(drill.title, systemImage: "square.stack.3d.up")
+                                .tag(Selection.song(drill.id))
+                        }
+                    } label: {
+                        Label("Chords", systemImage: "folder")
+                    }
                 }
             }
             .navigationTitle("Pianofy")
@@ -54,7 +64,8 @@ struct ContentView: View {
         switch selection {
         case .song(let id):
             if let song = Song.library.first(where: { $0.id == id })
-                ?? Song.scales.first(where: { $0.id == id }) {
+                ?? Song.scales.first(where: { $0.id == id })
+                ?? Song.chordDrills.first(where: { $0.id == id }) {
                 model.mode = .practice
                 model.loadSong(song)
             }

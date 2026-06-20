@@ -50,6 +50,7 @@ struct PlayerView: View {
                 }
                 .scrollDisabled(model.widthZoom <= 1.0001)
                 .gesture(zoomGesture)
+                .overlay(alignment: .topLeading) { chordBadge }
             }
         }
         .background(.black)
@@ -82,6 +83,21 @@ struct PlayerView: View {
                 .onEnded { _ in committedHeight = model.keyHeight }
         )
         .help("Drag to resize the keyboard")
+    }
+
+    /// Live chord-detection badge, fixed at the top-left (does not scroll).
+    @ViewBuilder
+    private var chordBadge: some View {
+        if !model.detectedChord.isEmpty {
+            Text(model.detectedChord)
+                .font(.system(size: 22, weight: .bold, design: .rounded))
+                .foregroundStyle(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(.ultraThinMaterial, in: Capsule())
+                .overlay(Capsule().stroke(.white.opacity(0.15), lineWidth: 1))
+                .padding(12)
+        }
     }
 
     // MARK: - Transport bar
