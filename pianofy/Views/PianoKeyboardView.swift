@@ -81,7 +81,9 @@ struct PianoKeyboardView: View {
                 .font(.system(size: 9, weight: .medium))
                 .minimumScaleFactor(0.5)
                 .lineLimit(1)
-                .foregroundStyle(isBlack ? .white : .secondary)
+                // Explicit colors: the app runs in dark mode, where `.secondary`
+                // would be near-white and invisible on white keys.
+                .foregroundStyle(isBlack ? Color.white.opacity(0.85) : Color.black.opacity(0.7))
                 .padding(.horizontal, 1)
                 .padding(.bottom, isBlack ? 3 : 5)
         }

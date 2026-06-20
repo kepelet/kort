@@ -74,16 +74,30 @@ extension Song {
         return Song(title: "Ode to Joy", composer: "Beethoven", bpm: 100, notes: notes)
     }()
 
-    /// A C-major scale, ascending and descending — good for first finger drills.
-    static let cMajorScale: Song = {
-        let up = [60, 62, 64, 65, 67, 69, 71, 72]
-        let pitches = up + up.dropLast().reversed()
+    static let library: [Song] = [.odeToJoy]
+
+    // MARK: - Scales
+
+    /// Semitone steps from the root, one octave up.
+    private static let majorIntervals = [0, 2, 4, 5, 7, 9, 11, 12]
+    private static let minorIntervals = [0, 2, 3, 5, 7, 8, 10, 12]   // natural minor
+
+    /// Build one scale as a practice song: ascending to the octave, then back down.
+    private static func scale(rootPitchClass pc: Int, intervals: [Int], quality: String) -> Song {
+        let root = 60 + pc                       // start in the octave above middle C
+        let up = intervals.map { root + $0 }
+        let pitches = up + up.dropLast().reversed()   // up then down, no repeated top
         var notes: [SongNote] = []
         for (i, p) in pitches.enumerated() {
             notes.append(SongNote(note: p, start: Double(i) * 0.5, duration: 0.45, hand: .right))
         }
-        return Song(title: "C Major Scale", composer: "Drill", bpm: 90, notes: notes)
-    }()
+        return Song(title: "\(PianoKey.pitchNames[pc]) \(quality)", composer: "Scale", bpm: 90, notes: notes)
+    }
 
-    static let library: [Song] = [.odeToJoy, .cMajorScale]
+    /// Every major then every minor scale, chromatically from C.
+    static let scales: [Song] = {
+        let majors = (0..<12).map { scale(rootPitchClass: $0, intervals: majorIntervals, quality: "Major") }
+        let minors = (0..<12).map { scale(rootPitchClass: $0, intervals: minorIntervals, quality: "Minor") }
+        return majors + minors
+    }()
 }

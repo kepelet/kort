@@ -10,6 +10,7 @@ import SwiftUI
 struct ContentView: View {
     @Environment(AppModel.self) private var model
     @State private var selection: Selection? = .song(Song.library.first!.id)
+    @State private var scalesExpanded = false
 
     enum Selection: Hashable {
         case song(UUID)
@@ -28,6 +29,15 @@ struct ContentView: View {
                 Section("Practice") {
                     Label("Free Play", systemImage: "pianokeys")
                         .tag(Selection.freePlay)
+
+                    DisclosureGroup(isExpanded: $scalesExpanded) {
+                        ForEach(Song.scales) { scale in
+                            Label(scale.title, systemImage: "music.quarternote.3")
+                                .tag(Selection.song(scale.id))
+                        }
+                    } label: {
+                        Label("Scales", systemImage: "folder")
+                    }
                 }
             }
             .navigationTitle("Pianofy")
@@ -43,7 +53,8 @@ struct ContentView: View {
     private func apply(_ selection: Selection?) {
         switch selection {
         case .song(let id):
-            if let song = Song.library.first(where: { $0.id == id }) {
+            if let song = Song.library.first(where: { $0.id == id })
+                ?? Song.scales.first(where: { $0.id == id }) {
                 model.mode = .practice
                 model.loadSong(song)
             }
