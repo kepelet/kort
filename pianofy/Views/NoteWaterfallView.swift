@@ -53,6 +53,25 @@ struct NoteWaterfallView: View {
                     }
                 }
 
+                // Big, faint chord name over each falling chord group.
+                let chordFont = max(24, min(pixelsPerBeat, 64))
+                for chord in model.song.chords where chord.notes.count >= 2 {
+                    let beatsUntilHit = chord.beat - playhead
+                    let dur = chord.notes.map(\.duration).max() ?? 1
+                    guard chord.beat + dur - playhead > -0.5,
+                          beatsUntilHit < model.lookAheadBeats + 1 else { continue }
+
+                    let yBottom = height - beatsUntilHit * pixelsPerBeat
+                    let yTop = yBottom - dur * pixelsPerBeat
+                    let centers = chord.notes.map { layout.center(of: $0.note) }
+                    let cx = ((centers.min() ?? 0) + (centers.max() ?? 0)) / 2
+
+                    let label = Text(ChordDetector.name(for: chord.noteNumbers))
+                        .font(.system(size: chordFont, weight: .heavy, design: .rounded))
+                        .foregroundColor(.white.opacity(0.5))
+                    ctx.draw(label, at: CGPoint(x: cx, y: (yTop + yBottom) / 2), anchor: .center)
+                }
+
                 // Hit line at the keyboard.
                 var hit = Path()
                 hit.move(to: CGPoint(x: 0, y: height - 1))
