@@ -64,6 +64,7 @@ struct ContentView: View {
             subfolder("Easy", songs: Song.accompEasyAll, icon: "1.circle")
             subfolder("Medium", songs: Song.accompMediumAll, icon: "2.circle")
             subfolder("Hard", songs: Song.accompHardAll, icon: "3.circle")
+            subfolder("Pop Ballad (both hands)", songs: Song.accompBalladAll, icon: "heart")
         } label: {
             Label("Accompaniment", systemImage: "folder")
         }

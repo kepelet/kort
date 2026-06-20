@@ -244,9 +244,33 @@ extension Song {
                     notes: notes, showsChordNames: true)
     }
 
+    /// Bonus: the classic pop-ballad accompaniment behind countless pop/sad/
+    /// happy songs — a flowing left-hand broken chord (root-fifth-octave-fifth)
+    /// under sustained right-hand chords, on I – V – vi – IV. Needs both hands.
+    private static func accompBallad(_ pc: Int) -> Song {
+        var notes: [SongNote] = []
+        for (bar, chord) in popProgression.enumerated() {
+            let t = Double(bar) * 4
+            // Right hand: chord held for the whole bar.
+            for n in triad(pc, rootOffset: chord.0, intervals: chord.1, base: 60) {
+                notes.append(SongNote(note: n, start: t, duration: 3.9, hand: .right))
+            }
+            // Left hand: flowing broken chord in eighth notes.
+            let root = 36 + pc + chord.0
+            let arp = [root, root + 7, root + 12, root + 7]
+            for eighth in 0..<8 {
+                notes.append(SongNote(note: arp[eighth % 4], start: t + Double(eighth) * 0.5,
+                                      duration: 0.45, hand: .left))
+            }
+        }
+        return Song(title: "\(PianoKey.pitchNames[pc]) — Pop Ballad", composer: "Broken-chord ballad",
+                    bpm: 84, notes: notes, showsChordNames: true)
+    }
+
     static let accompEasyAll: [Song]   = (0..<12).map { accompEasy($0) }
     static let accompMediumAll: [Song] = (0..<12).map { accompMedium($0) }
     static let accompHardAll: [Song]   = (0..<12).map { accompHard($0) }
+    static let accompBalladAll: [Song] = (0..<12).map { accompBallad($0) }
 
     // MARK: - Lookup
 
@@ -254,7 +278,7 @@ extension Song {
     static var allPlayable: [Song] {
         library + scales + chordDrills
             + patternsEasy + patternsMedium + patternsHard
-            + accompEasyAll + accompMediumAll + accompHardAll
+            + accompEasyAll + accompMediumAll + accompHardAll + accompBalladAll
     }
 
     static func find(id: UUID) -> Song? {
