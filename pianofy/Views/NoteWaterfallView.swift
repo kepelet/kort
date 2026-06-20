@@ -55,7 +55,7 @@ struct NoteWaterfallView: View {
 
                 // Big, faint chord name over each falling chord group.
                 let chordFont = max(24, min(pixelsPerBeat, 64))
-                for chord in model.song.chords where chord.notes.count >= 2 {
+                for chord in model.song.chords where model.song.showsChordNames && chord.notes.count >= 2 {
                     let beatsUntilHit = chord.beat - playhead
                     let dur = chord.notes.map(\.duration).max() ?? 1
                     guard chord.beat + dur - playhead > -0.5,

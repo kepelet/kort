@@ -38,6 +38,8 @@ struct Song: Identifiable {
     let composer: String
     let bpm: Double
     let notes: [SongNote]
+    /// Draw the big chord name over each falling group (chord drills only).
+    var showsChordNames = false
 
     /// Total length in beats (with a little tail so the last note clears the screen).
     var lengthInBeats: Double {
@@ -123,8 +125,66 @@ extension Song {
                 notes.append(SongNote(note: root + interval, start: start, duration: 1.3, hand: .right))
             }
         }
-        return Song(title: "\(quality) Chords", composer: "Chord drill", bpm: 80, notes: notes)
+        return Song(title: "\(quality) Chords", composer: "Chord drill", bpm: 80,
+                    notes: notes, showsChordNames: true)
     }
 
     static let chordDrills: [Song] = chordQualities.map { chordDrill(quality: $0.0, intervals: $0.1) }
+
+    // MARK: - Two-hand pattern practice
+
+    private static let majorUp1   = [0, 2, 4, 5, 7, 9, 11, 12]
+    private static let majorDown1 = [0, -1, -3, -5, -7, -8, -10, -12]
+    private static let majorUp2   = [0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19, 21, 23, 24]
+    private static let majorDown2 = [0, -1, -3, -5, -7, -8, -10, -12, -13, -15, -17, -19, -20, -22, -24]
+
+    /// Ascend then descend, without repeating the top note.
+    private static func upDown(_ steps: [Int]) -> [Int] { steps + steps.dropLast().reversed() }
+
+    /// Build a two-hand pattern: right and left voices stepped together.
+    private static func twoHand(_ pc: Int, level: String, bpm: Double, step: Double,
+                                right: [Int], rightBase: Int,
+                                left: [Int], leftBase: Int) -> Song {
+        let r = right.map { rightBase + pc + $0 }
+        let l = left.map { leftBase + pc + $0 }
+        var notes: [SongNote] = []
+        for i in r.indices {
+            let t = Double(i) * step
+            notes.append(SongNote(note: r[i], start: t, duration: step * 0.9, hand: .right))
+            notes.append(SongNote(note: l[i], start: t, duration: step * 0.9, hand: .left))
+        }
+        return Song(title: "\(PianoKey.pitchNames[pc]) Major", composer: "\(level) pattern", bpm: bpm, notes: notes)
+    }
+
+    /// Easy: hands play the scale in parallel, an octave apart, slowly.
+    static let patternsEasy: [Song] = (0..<12).map {
+        twoHand($0, level: "Easy", bpm: 80, step: 1.0,
+                right: upDown(majorUp1), rightBase: 60,
+                left: upDown(majorUp1), leftBase: 48)
+    }
+
+    /// Medium: contrary motion — right ascends while left descends.
+    static let patternsMedium: [Song] = (0..<12).map {
+        twoHand($0, level: "Medium", bpm: 90, step: 0.5,
+                right: upDown(majorUp1), rightBase: 60,
+                left: upDown(majorDown1), leftBase: 60)
+    }
+
+    /// Hard: two-octave contrary motion at speed.
+    static let patternsHard: [Song] = (0..<12).map {
+        twoHand($0, level: "Hard", bpm: 100, step: 0.33,
+                right: upDown(majorUp2), rightBase: 60,
+                left: upDown(majorDown2), leftBase: 60)
+    }
+
+    // MARK: - Lookup
+
+    /// Every selectable practice item, for id lookup.
+    static var allPlayable: [Song] {
+        library + scales + chordDrills + patternsEasy + patternsMedium + patternsHard
+    }
+
+    static func find(id: UUID) -> Song? {
+        allPlayable.first { $0.id == id }
+    }
 }

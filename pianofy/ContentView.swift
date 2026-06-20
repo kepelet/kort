@@ -2,7 +2,7 @@
 //  ContentView.swift
 //  pianofy
 //
-//  Home: a sidebar of songs + Free Play, with the player on the right.
+//  Home: a sidebar of songs + practice material, with the player on the right.
 //
 
 import SwiftUI
@@ -12,6 +12,7 @@ struct ContentView: View {
     @State private var selection: Selection? = .song(Song.library.first!.id)
     @State private var scalesExpanded = false
     @State private var chordsExpanded = false
+    @State private var patternsExpanded = false
 
     enum Selection: Hashable {
         case song(UUID)
@@ -21,37 +22,11 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                Section("Songs") {
-                    ForEach(Song.library) { song in
-                        Label(song.title, systemImage: "music.note")
-                            .tag(Selection.song(song.id))
-                    }
-                }
-                Section("Practice") {
-                    Label("Free Play", systemImage: "pianokeys")
-                        .tag(Selection.freePlay)
-
-                    DisclosureGroup(isExpanded: $scalesExpanded) {
-                        ForEach(Song.scales) { scale in
-                            Label(scale.title, systemImage: "music.quarternote.3")
-                                .tag(Selection.song(scale.id))
-                        }
-                    } label: {
-                        Label("Scales", systemImage: "folder")
-                    }
-
-                    DisclosureGroup(isExpanded: $chordsExpanded) {
-                        ForEach(Song.chordDrills) { drill in
-                            Label(drill.title, systemImage: "square.stack.3d.up")
-                                .tag(Selection.song(drill.id))
-                        }
-                    } label: {
-                        Label("Chords", systemImage: "folder")
-                    }
-                }
+                songsSection
+                practiceSection
             }
             .navigationTitle("Pianofy")
-            .frame(minWidth: 200)
+            .frame(minWidth: 220)
         } detail: {
             PlayerView()
                 .frame(minWidth: 640, minHeight: 480)
@@ -60,12 +35,70 @@ struct ContentView: View {
         .onAppear { apply(selection) }
     }
 
+    // MARK: - Sidebar sections
+
+    private var songsSection: some View {
+        Section("Songs") {
+            ForEach(Song.library) { song in
+                Label(song.title, systemImage: "music.note")
+                    .tag(Selection.song(song.id))
+            }
+        }
+    }
+
+    private var practiceSection: some View {
+        Section("Practice") {
+            Label("Free Play", systemImage: "pianokeys")
+                .tag(Selection.freePlay)
+
+            folder("Scales", isExpanded: $scalesExpanded, songs: Song.scales, icon: "music.quarternote.3")
+            folder("Chords", isExpanded: $chordsExpanded, songs: Song.chordDrills, icon: "square.stack.3d.up")
+            patternsFolder
+        }
+    }
+
+    private var patternsFolder: some View {
+        DisclosureGroup(isExpanded: $patternsExpanded) {
+            subfolder("Easy", songs: Song.patternsEasy, icon: "1.circle")
+            subfolder("Medium", songs: Song.patternsMedium, icon: "2.circle")
+            subfolder("Hard", songs: Song.patternsHard, icon: "3.circle")
+        } label: {
+            Label("Patterns", systemImage: "folder")
+        }
+    }
+
+    // MARK: - Reusable folders
+
+    private func folder(_ title: String, isExpanded: Binding<Bool>,
+                        songs: [Song], icon: String) -> some View {
+        DisclosureGroup(isExpanded: isExpanded) {
+            ForEach(songs) { song in
+                Label(song.title, systemImage: icon)
+                    .tag(Selection.song(song.id))
+            }
+        } label: {
+            Label(title, systemImage: "folder")
+        }
+    }
+
+    /// A self-managing nested folder (used inside Patterns).
+    private func subfolder(_ title: String, songs: [Song], icon: String) -> some View {
+        DisclosureGroup {
+            ForEach(songs) { song in
+                Label(song.title, systemImage: "pianokeys.inverse")
+                    .tag(Selection.song(song.id))
+            }
+        } label: {
+            Label(title, systemImage: icon)
+        }
+    }
+
+    // MARK: - Selection
+
     private func apply(_ selection: Selection?) {
         switch selection {
         case .song(let id):
-            if let song = Song.library.first(where: { $0.id == id })
-                ?? Song.scales.first(where: { $0.id == id })
-                ?? Song.chordDrills.first(where: { $0.id == id }) {
+            if let song = Song.find(id: id) {
                 model.mode = .practice
                 model.loadSong(song)
             }
