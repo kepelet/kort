@@ -244,12 +244,18 @@ extension Song {
                     notes: notes, showsChordNames: true)
     }
 
+    /// Minor-key pop progression i – VI – III – VII (e.g. Am – F – C – G).
+    private static let minorPopProgression: [(Int, [Int])] = [
+        (0, minorTriad), (8, majorTriad), (3, majorTriad), (10, majorTriad),
+    ]
+
     /// Bonus: the classic pop-ballad accompaniment behind countless pop/sad/
     /// happy songs — a flowing left-hand broken chord (root-fifth-octave-fifth)
-    /// under sustained right-hand chords, on I – V – vi – IV. Needs both hands.
-    private static func accompBallad(_ pc: Int) -> Song {
+    /// under sustained right-hand chords. Needs both hands.
+    private static func accompBallad(_ pc: Int, quality: String,
+                                     progression: [(Int, [Int])]) -> Song {
         var notes: [SongNote] = []
-        for (bar, chord) in popProgression.enumerated() {
+        for (bar, chord) in progression.enumerated() {
             let t = Double(bar) * 4
             // Right hand: chord held for the whole bar.
             for n in triad(pc, rootOffset: chord.0, intervals: chord.1, base: 60) {
@@ -263,14 +269,18 @@ extension Song {
                                       duration: 0.45, hand: .left))
             }
         }
-        return Song(title: "\(PianoKey.pitchNames[pc]) — Pop Ballad", composer: "Broken-chord ballad",
+        return Song(title: "\(PianoKey.pitchNames[pc]) \(quality)", composer: "Broken-chord ballad",
                     bpm: 84, notes: notes, showsChordNames: true)
     }
 
     static let accompEasyAll: [Song]   = (0..<12).map { accompEasy($0) }
     static let accompMediumAll: [Song] = (0..<12).map { accompMedium($0) }
     static let accompHardAll: [Song]   = (0..<12).map { accompHard($0) }
-    static let accompBalladAll: [Song] = (0..<12).map { accompBallad($0) }
+
+    /// Pop ballad for all scales: every major key, then every minor key.
+    static let accompBalladAll: [Song] =
+        (0..<12).map { accompBallad($0, quality: "Major", progression: popProgression) }
+        + (0..<12).map { accompBallad($0, quality: "Minor", progression: minorPopProgression) }
 
     // MARK: - Lookup
 
