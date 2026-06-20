@@ -27,12 +27,15 @@ enum PlayMode: String, CaseIterable, Identifiable {
 @MainActor
 @Observable
 final class AppModel {
-    // Rendered key range — C2 (36) to C6 (84), four octaves.
-    let lowNote = 36
-    let highNote = 84
+    // Rendered key range — full 88-key piano: A0 (21) to C8 (108).
+    let lowNote = 21
+    let highNote = 108
 
     /// Notes currently sounding (from MIDI hardware or mouse).
     var activeNotes: Set<Int> = []
+
+    /// Show the note name on every key.
+    var showKeyLabels = true
 
     // Song + transport
     var song: Song = .odeToJoy
@@ -50,8 +53,12 @@ final class AppModel {
     // Hardware status
     var connectedSources = 0
 
-    /// In practice mode, the notes the player must press to advance.
-    private(set) var requiredNotes: Set<Int> = []
+    /// In practice mode, the notes the player must press right now to advance.
+    /// Empty in every other mode, so no key is ever stuck highlighted.
+    var requiredNotes: Set<Int> {
+        guard mode == .practice, chordIndex < song.chords.count else { return [] }
+        return song.chords[chordIndex].noteNumbers
+    }
 
     private let audio = AudioEngine()
     private let midi = MIDIInputEngine()
@@ -76,7 +83,6 @@ final class AppModel {
         }
         midi.start()
         connectedSources = midi.sourceCount
-        refreshRequiredNotes()
     }
 
     // MARK: - Live input
@@ -85,7 +91,7 @@ final class AppModel {
         guard !activeNotes.contains(note) else { return }
         activeNotes.insert(note)
         audio.noteOn(note, velocity: velocity)
-        if isUser && mode == .practice { checkProgress() }
+        if isUser && mode == .practice { checkProgress(pressed: note) }
     }
 
     func release(_ note: Int, isUser: Bool) {
@@ -125,7 +131,6 @@ final class AppModel {
         chordIndex = 0
         scheduledOff.removeAll()
         releaseAllSongNotes()
-        refreshRequiredNotes()
     }
 
     // MARK: - Clock
@@ -174,38 +179,29 @@ final class AppModel {
 
     // MARK: - Practice mode (wait for keys)
 
-    /// True while the playhead has reached the next chord but it isn't satisfied yet.
+    /// True while the playhead has reached the current chord but it isn't played yet.
     private var isWaitingForChord: Bool {
         guard chordIndex < song.chords.count else { return false }
-        let chord = song.chords[chordIndex]
-        return playhead >= chord.beat && !requiredNotes.isEmpty
+        return playhead >= song.chords[chordIndex].beat
     }
 
-    /// Stop the playhead exactly at each upcoming chord and arm its required notes.
+    /// Freeze the playhead exactly at the current chord until it's played.
     private func advancePracticeGate() {
         guard chordIndex < song.chords.count else { return }
         let chord = song.chords[chordIndex]
         if playhead >= chord.beat {
             playhead = chord.beat        // snap to the gate
-            requiredNotes = chord.noteNumbers
         }
     }
 
-    /// Called when the user presses a key in practice mode.
-    private func checkProgress() {
-        guard mode == .practice, !requiredNotes.isEmpty else { return }
-        if requiredNotes.isSubset(of: activeNotes) {
+    /// Called when the user presses a key in practice mode. Advances only when
+    /// the pressed key belongs to the target chord and the whole chord is held —
+    /// requiring a fresh press correctly handles repeated notes.
+    private func checkProgress(pressed note: Int) {
+        guard mode == .practice, chordIndex < song.chords.count else { return }
+        let target = song.chords[chordIndex].noteNumbers
+        if target.contains(note), target.isSubset(of: activeNotes) {
             chordIndex += 1
-            requiredNotes = []
-            refreshRequiredNotes(advanceToCurrent: false)
-        }
-    }
-
-    private func refreshRequiredNotes(advanceToCurrent: Bool = true) {
-        if advanceToCurrent, mode == .practice, chordIndex < song.chords.count {
-            requiredNotes = song.chords[chordIndex].noteNumbers
-        } else if chordIndex >= song.chords.count {
-            requiredNotes = []
         }
     }
 

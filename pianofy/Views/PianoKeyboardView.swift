@@ -68,6 +68,7 @@ struct PianoKeyboardView: View {
                 RoundedRectangle(cornerRadius: 4, style: .continuous)
                     .stroke(.black.opacity(0.5), lineWidth: 0.5)
             )
+            .overlay(alignment: .bottom) { label(note, isBlack: true) }
             .shadow(color: required ? .blue.opacity(0.9) : .black.opacity(0.5), radius: required ? 8 : 2)
             .contentShape(Rectangle())
             .gesture(keyGesture(note))
@@ -75,11 +76,14 @@ struct PianoKeyboardView: View {
 
     @ViewBuilder
     private func label(_ note: Int, isBlack: Bool) -> some View {
-        if note % 12 == 0 {   // label every C
+        if model.showKeyLabels {
             Text(PianoKey.name(for: note))
                 .font(.system(size: 9, weight: .medium))
-                .foregroundStyle(.secondary)
-                .padding(.bottom, 4)
+                .minimumScaleFactor(0.5)
+                .lineLimit(1)
+                .foregroundStyle(isBlack ? .white : .secondary)
+                .padding(.horizontal, 1)
+                .padding(.bottom, isBlack ? 3 : 5)
         }
     }
 

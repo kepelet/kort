@@ -59,6 +59,12 @@ struct PlayerView: View {
 
             Spacer()
 
+            Toggle(isOn: $model.showKeyLabels) {
+                Label("Labels", systemImage: "textformat.size")
+            }
+            .toggleStyle(.button)
+            .help("Show note names on the keys")
+
             HStack(spacing: 6) {
                 Image(systemName: "gauge.with.dots.needle.50percent")
                 Slider(value: $model.tempoScale, in: 0.25...1.5)
