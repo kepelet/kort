@@ -20,6 +20,7 @@ struct NoteWaterfallView: View {
             let height = geo.size.height
             let pixelsPerBeat = height / model.lookAheadBeats
             let playhead = model.playhead
+            let showLabels = model.showKeyLabels
 
             Canvas { ctx, size in
                 drawLanes(ctx: ctx, size: size, layout: layout)
@@ -42,6 +43,14 @@ struct NoteWaterfallView: View {
                     let played = note.start <= playhead
                     ctx.fill(shape, with: .color(color(for: note, played: played)))
                     ctx.stroke(shape, with: .color(.white.opacity(0.35)), lineWidth: 1)
+
+                    // Note name, if the block is big enough to be legible.
+                    if showLabels, noteHeight >= 12, rect.width >= 9 {
+                        let text = Text(PianoKey.name(for: note.note))
+                            .font(.system(size: 8, weight: .semibold))
+                            .foregroundColor(.black.opacity(0.75))
+                        ctx.draw(text, at: CGPoint(x: rect.midX, y: rect.maxY - 7), anchor: .center)
+                    }
                 }
 
                 // Hit line at the keyboard.
