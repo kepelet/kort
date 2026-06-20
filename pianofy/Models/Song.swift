@@ -177,11 +177,84 @@ extension Song {
                 left: upDown(majorDown2), leftBase: 60)
     }
 
+    // MARK: - Accompaniment patterns ("pola iringan")
+
+    private static let majorTriad = [0, 4, 7]
+    private static let minorTriad = [0, 3, 7]
+    /// I – V – vi – IV pop progression: (root offset in semitones, triad).
+    private static let popProgression: [(Int, [Int])] = [
+        (0, majorTriad), (7, majorTriad), (9, minorTriad), (5, majorTriad),
+    ]
+
+    private static func triad(_ pc: Int, rootOffset: Int, intervals: [Int], base: Int) -> [Int] {
+        intervals.map { base + pc + rootOffset + $0 }
+    }
+
+    private static func accompTitle(_ pc: Int) -> String { "\(PianoKey.pitchNames[pc]) — I V vi IV" }
+
+    /// Easy: two-hand block chords, one per bar.
+    private static func accompEasy(_ pc: Int) -> Song {
+        var notes: [SongNote] = []
+        for (bar, chord) in popProgression.enumerated() {
+            let t = Double(bar) * 4
+            for n in triad(pc, rootOffset: chord.0, intervals: chord.1, base: 48) {
+                notes.append(SongNote(note: n, start: t, duration: 3.8, hand: .left))
+            }
+            for n in triad(pc, rootOffset: chord.0, intervals: chord.1, base: 60) {
+                notes.append(SongNote(note: n, start: t, duration: 3.8, hand: .right))
+            }
+        }
+        return Song(title: accompTitle(pc), composer: "Block chords", bpm: 80,
+                    notes: notes, showsChordNames: true)
+    }
+
+    /// Medium: 3/4 waltz — bass on beat 1, chord on beats 2 and 3.
+    private static func accompMedium(_ pc: Int) -> Song {
+        var notes: [SongNote] = []
+        for (bar, chord) in popProgression.enumerated() {
+            let t = Double(bar) * 3
+            notes.append(SongNote(note: 36 + pc + chord.0, start: t, duration: 0.9, hand: .left))
+            let voicing = triad(pc, rootOffset: chord.0, intervals: chord.1, base: 48)
+            for beat in [1.0, 2.0] {
+                for n in voicing {
+                    notes.append(SongNote(note: n, start: t + beat, duration: 0.9, hand: .right))
+                }
+            }
+        }
+        return Song(title: accompTitle(pc), composer: "Waltz bass-chord", bpm: 120,
+                    notes: notes, showsChordNames: true)
+    }
+
+    /// Hard: Alberti bass (left hand) under sustained right-hand chords.
+    private static func accompHard(_ pc: Int) -> Song {
+        var notes: [SongNote] = []
+        for (bar, chord) in popProgression.enumerated() {
+            let t = Double(bar) * 4
+            let tri = triad(pc, rootOffset: chord.0, intervals: chord.1, base: 48) // root, third, fifth
+            let alberti = [tri[0], tri[2], tri[1], tri[2]]                          // low-high-mid-high
+            for k in 0..<8 {
+                notes.append(SongNote(note: alberti[k % 4], start: t + Double(k) * 0.5,
+                                      duration: 0.45, hand: .left))
+            }
+            for n in triad(pc, rootOffset: chord.0, intervals: chord.1, base: 60) {
+                notes.append(SongNote(note: n, start: t, duration: 3.8, hand: .right))
+            }
+        }
+        return Song(title: accompTitle(pc), composer: "Alberti bass", bpm: 100,
+                    notes: notes, showsChordNames: true)
+    }
+
+    static let accompEasyAll: [Song]   = (0..<12).map { accompEasy($0) }
+    static let accompMediumAll: [Song] = (0..<12).map { accompMedium($0) }
+    static let accompHardAll: [Song]   = (0..<12).map { accompHard($0) }
+
     // MARK: - Lookup
 
     /// Every selectable practice item, for id lookup.
     static var allPlayable: [Song] {
-        library + scales + chordDrills + patternsEasy + patternsMedium + patternsHard
+        library + scales + chordDrills
+            + patternsEasy + patternsMedium + patternsHard
+            + accompEasyAll + accompMediumAll + accompHardAll
     }
 
     static func find(id: UUID) -> Song? {

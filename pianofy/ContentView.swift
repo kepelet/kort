@@ -13,6 +13,7 @@ struct ContentView: View {
     @State private var scalesExpanded = false
     @State private var chordsExpanded = false
     @State private var patternsExpanded = false
+    @State private var accompExpanded = false
 
     enum Selection: Hashable {
         case song(UUID)
@@ -54,6 +55,17 @@ struct ContentView: View {
             folder("Scales", isExpanded: $scalesExpanded, songs: Song.scales, icon: "music.quarternote.3")
             folder("Chords", isExpanded: $chordsExpanded, songs: Song.chordDrills, icon: "square.stack.3d.up")
             patternsFolder
+            accompanimentFolder
+        }
+    }
+
+    private var accompanimentFolder: some View {
+        DisclosureGroup(isExpanded: $accompExpanded) {
+            subfolder("Easy", songs: Song.accompEasyAll, icon: "1.circle")
+            subfolder("Medium", songs: Song.accompMediumAll, icon: "2.circle")
+            subfolder("Hard", songs: Song.accompHardAll, icon: "3.circle")
+        } label: {
+            Label("Accompaniment", systemImage: "folder")
         }
     }
 
