@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var chordsExpanded = false
     @State private var patternsExpanded = false
     @State private var accompExpanded = false
+    @State private var arpExpanded = false
     @State private var showImporter = false
 
     enum Selection: Hashable {
@@ -78,6 +79,27 @@ struct ContentView: View {
             folder("Chords", isExpanded: $chordsExpanded, songs: Song.chordDrills, icon: "square.stack.3d.up")
             patternsFolder
             accompanimentFolder
+            arpeggiosFolder
+        }
+    }
+
+    private var arpeggiosFolder: some View {
+        DisclosureGroup(isExpanded: $arpExpanded) {
+            ForEach(Song.arpeggios, id: \.name) { mood in
+                arpMoodFolder(mood)
+            }
+        } label: {
+            Label("Arpeggios", systemImage: "folder")
+        }
+    }
+
+    private func arpMoodFolder(_ mood: Song.ArpeggioMood) -> some View {
+        DisclosureGroup {
+            Label("Easy", systemImage: "1.circle").tag(Selection.song(mood.easy.id))
+            Label("Medium", systemImage: "2.circle").tag(Selection.song(mood.medium.id))
+            Label("Hard", systemImage: "3.circle").tag(Selection.song(mood.hard.id))
+        } label: {
+            Label(mood.name, systemImage: mood.icon)
         }
     }
 

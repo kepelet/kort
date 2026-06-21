@@ -291,6 +291,76 @@ extension Song {
         (0..<12).map { accompBallad($0, quality: "Major", progression: popProgression) }
         + (0..<12).map { accompBallad($0, quality: "Minor", progression: minorPopProgression) }
 
+    // MARK: - Arpeggios (by mood)
+
+    struct Mood {
+        let name: String
+        let icon: String
+        let tonicPC: Int
+        let isMajor: Bool
+        let progression: [(Int, [Int])]   // (root offset, chord intervals)
+    }
+
+    struct ArpeggioMood {
+        let name: String
+        let icon: String
+        let easy: Song
+        let medium: Song
+        let hard: Song
+    }
+
+    private static let moods: [Mood] = [
+        Mood(name: "Happy", icon: "sun.max", tonicPC: 0, isMajor: true,
+             progression: [(0, [0, 4, 7]), (5, [0, 4, 7]), (7, [0, 4, 7]), (0, [0, 4, 7])]),            // C F G C
+        Mood(name: "Sad", icon: "cloud.rain", tonicPC: 9, isMajor: false,
+             progression: [(0, [0, 3, 7]), (8, [0, 4, 7]), (3, [0, 4, 7]), (10, [0, 4, 7])]),           // Am F C G
+        Mood(name: "Dreamy", icon: "moon.stars", tonicPC: 5, isMajor: true,
+             progression: [(0, [0, 4, 7, 11]), (9, [0, 3, 7, 10]), (5, [0, 4, 7, 11]), (7, [0, 4, 7, 10])]), // Fmaj7 Dm7 Bbmaj7 C7
+        Mood(name: "Epic", icon: "bolt", tonicPC: 2, isMajor: true,
+             progression: [(0, [0, 4, 7]), (7, [0, 4, 7]), (9, [0, 3, 7]), (5, [0, 4, 7])]),            // D A Bm G
+        Mood(name: "Mysterious", icon: "theatermasks", tonicPC: 2, isMajor: false,
+             progression: [(0, [0, 3, 7]), (5, [0, 3, 7]), (8, [0, 4, 7]), (7, [0, 4, 7])]),            // Dm Gm Bb A
+    ]
+
+    /// Up-then-down arpeggio across `octaves`, looped/trimmed to `length` notes.
+    private static func arpSequence(tones: [Int], octaves: Int, length: Int) -> [Int] {
+        var ascending: [Int] = []
+        for o in 0..<octaves { for t in tones { ascending.append(t + 12 * o) } }
+        ascending.append(tones[0] + 12 * octaves)
+        let updown = ascending + ascending.dropFirst().dropLast().reversed()
+        return (0..<length).map { updown[$0 % updown.count] }
+    }
+
+    private static func arpSong(_ m: Mood, level: String, octaves: Int, length: Int,
+                                step: Double, bpm: Double, twoHands: Bool) -> Song {
+        var notes: [SongNote] = []
+        for (bar, chord) in m.progression.enumerated() {
+            let t = Double(bar) * 4
+            let rightRoot = 60 + m.tonicPC + chord.0
+            for (i, n) in arpSequence(tones: chord.1.map { rightRoot + $0 },
+                                      octaves: octaves, length: length).enumerated() {
+                notes.append(SongNote(note: n, start: t + Double(i) * step, duration: step * 0.9, hand: .right))
+            }
+            if twoHands {
+                let leftRoot = 36 + m.tonicPC + chord.0
+                for (i, n) in arpSequence(tones: chord.1.map { leftRoot + $0 },
+                                          octaves: octaves, length: length).enumerated() {
+                    notes.append(SongNote(note: n, start: t + Double(i) * step, duration: step * 0.9, hand: .left))
+                }
+            }
+        }
+        return Song(title: "\(m.name) \(level)", composer: "Arpeggio", bpm: bpm, notes: notes,
+                    key: .make(tonicPC: m.tonicPC, isMajor: m.isMajor))
+    }
+
+    static let arpeggios: [ArpeggioMood] = moods.map { m in
+        ArpeggioMood(
+            name: m.name, icon: m.icon,
+            easy:   arpSong(m, level: "Easy",   octaves: 1, length: 8,  step: 0.5,  bpm: 72,  twoHands: false),
+            medium: arpSong(m, level: "Medium", octaves: 2, length: 8,  step: 0.5,  bpm: 88,  twoHands: true),
+            hard:   arpSong(m, level: "Hard",   octaves: 2, length: 16, step: 0.25, bpm: 100, twoHands: true))
+    }
+
     // MARK: - Lookup
 
     /// Every selectable practice item, for id lookup.
@@ -298,6 +368,7 @@ extension Song {
         library + scales + chordDrills
             + patternsEasy + patternsMedium + patternsHard
             + accompEasyAll + accompMediumAll + accompHardAll + accompBalladAll
+            + arpeggios.flatMap { [$0.easy, $0.medium, $0.hard] }
     }
 
     static func find(id: UUID) -> Song? {
