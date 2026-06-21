@@ -42,6 +42,8 @@ struct Song: Identifiable {
     var showsChordNames = false
     /// Key for notation spelling; nil = neutral (C major, sharps for chromatics).
     var key: KeySignature? = nil
+    /// Beats per bar (quarter-note beats) — drives barlines and the time signature.
+    var beatsPerBar = 4
 
     /// Total length in beats (with a little tail so the last note clears the screen).
     var lengthInBeats: Double {
@@ -227,7 +229,8 @@ extension Song {
             }
         }
         return Song(title: accompTitle(pc), composer: "Waltz bass-chord", bpm: 120,
-                    notes: notes, showsChordNames: true, key: .make(tonicPC: pc, isMajor: true))
+                    notes: notes, showsChordNames: true,
+                    key: .make(tonicPC: pc, isMajor: true), beatsPerBar: 3)
     }
 
     /// Hard: Alberti bass (left hand) under sustained right-hand chords.
