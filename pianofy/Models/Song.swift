@@ -331,22 +331,24 @@ extension Song {
         return (0..<length).map { updown[$0 % updown.count] }
     }
 
-    private static func arpSong(_ m: Mood, level: String, octaves: Int, length: Int,
-                                step: Double, bpm: Double, twoHands: Bool) -> Song {
+    /// Left hand arpeggiates the chord; right hand holds the chord block.
+    /// Difficulty scales the left-hand arpeggio (range and speed).
+    private static func arpSong(_ m: Mood, level: String, leftOctaves: Int, leftLength: Int,
+                                leftStep: Double, leftBase: Int, bpm: Double) -> Song {
         var notes: [SongNote] = []
         for (bar, chord) in m.progression.enumerated() {
             let t = Double(bar) * 4
+            // Right hand: chord held for the whole bar.
             let rightRoot = 60 + m.tonicPC + chord.0
-            for (i, n) in arpSequence(tones: chord.1.map { rightRoot + $0 },
-                                      octaves: octaves, length: length).enumerated() {
-                notes.append(SongNote(note: n, start: t + Double(i) * step, duration: step * 0.9, hand: .right))
+            for n in chord.1.map({ rightRoot + $0 }) {
+                notes.append(SongNote(note: n, start: t, duration: 3.9, hand: .right))
             }
-            if twoHands {
-                let leftRoot = 36 + m.tonicPC + chord.0
-                for (i, n) in arpSequence(tones: chord.1.map { leftRoot + $0 },
-                                          octaves: octaves, length: length).enumerated() {
-                    notes.append(SongNote(note: n, start: t + Double(i) * step, duration: step * 0.9, hand: .left))
-                }
+            // Left hand: flowing broken-chord arpeggio.
+            let leftRoot = leftBase + m.tonicPC + chord.0
+            for (i, n) in arpSequence(tones: chord.1.map { leftRoot + $0 },
+                                      octaves: leftOctaves, length: leftLength).enumerated() {
+                notes.append(SongNote(note: n, start: t + Double(i) * leftStep,
+                                      duration: leftStep * 0.9, hand: .left))
             }
         }
         return Song(title: "\(m.name) \(level)", composer: "Arpeggio", bpm: bpm, notes: notes,
@@ -356,9 +358,9 @@ extension Song {
     static let arpeggios: [ArpeggioMood] = moods.map { m in
         ArpeggioMood(
             name: m.name, icon: m.icon,
-            easy:   arpSong(m, level: "Easy",   octaves: 1, length: 8,  step: 0.5,  bpm: 72,  twoHands: false),
-            medium: arpSong(m, level: "Medium", octaves: 2, length: 8,  step: 0.5,  bpm: 88,  twoHands: true),
-            hard:   arpSong(m, level: "Hard",   octaves: 2, length: 16, step: 0.25, bpm: 100, twoHands: true))
+            easy:   arpSong(m, level: "Easy",   leftOctaves: 1, leftLength: 8,  leftStep: 0.5,  leftBase: 48, bpm: 72),
+            medium: arpSong(m, level: "Medium", leftOctaves: 2, leftLength: 8,  leftStep: 0.5,  leftBase: 36, bpm: 84),
+            hard:   arpSong(m, level: "Hard",   leftOctaves: 2, leftLength: 16, leftStep: 0.25, leftBase: 36, bpm: 96))
     }
 
     // MARK: - Lookup
