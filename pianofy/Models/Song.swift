@@ -365,22 +365,24 @@ extension Song {
 
     // MARK: - Strumming patterns
 
-    /// Guitar-style strumming on piano: a left-hand bass with the right-hand
-    /// chord struck on a down/up strum rhythm, over I – V – vi – IV.
-    private static func strumSong(_ pc: Int, level: String, step: Double, slots: [Int],
-                                  bassBeats: [Double], bpm: Double) -> Song {
+    /// Hand-alternation strumming on piano: a "R R L L" style groove where the
+    /// right hand strums the chord and the left hand plays a full root-fifth-
+    /// octave bass, over I – V – vi – IV. `pattern` is the per-slot hand
+    /// ("R", "L", or " " for a rest).
+    private static func strumSong(_ pc: Int, level: String, step: Double,
+                                  pattern: [Character], bpm: Double) -> Song {
         var notes: [SongNote] = []
         for (bar, chord) in popProgression.enumerated() {
             let t = Double(bar) * 4
-            let bass = 36 + pc + chord.0
-            for b in bassBeats {
-                notes.append(SongNote(note: bass, start: t + b, duration: 0.9, hand: .left))
-            }
+            let bassRoot = 36 + pc + chord.0
+            let bass = [bassRoot, bassRoot + 7, bassRoot + 12]      // root, fifth, octave
             let voicing = triad(pc, rootOffset: chord.0, intervals: chord.1, base: 60)
-            for s in slots {
-                for n in voicing {
-                    notes.append(SongNote(note: n, start: t + Double(s) * step,
-                                          duration: step * 0.9, hand: .right))
+            for (i, hand) in pattern.enumerated() {
+                let start = t + Double(i) * step
+                let group = hand == "R" ? voicing : (hand == "L" ? bass : [])
+                for n in group {
+                    notes.append(SongNote(note: n, start: start, duration: step * 0.9,
+                                          hand: hand == "R" ? .right : .left))
                 }
             }
         }
@@ -389,17 +391,20 @@ extension Song {
                     key: .make(tonicPC: pc, isMajor: true))
     }
 
-    // Easy: down-strums on every beat. Medium: the classic D-DU-UDU pattern.
-    // Hard: a driving sixteenth-note strum.
+    // Easy: bass / chord alternation (L R L R). Medium: R R L L groove.
+    // Hard: driving sixteenth-note "R R L ·" pattern.
     static let strumEasyAll: [Song] = (0..<12).map {
-        strumSong($0, level: "Easy", step: 0.5, slots: [0, 2, 4, 6], bassBeats: [0], bpm: 80)
+        strumSong($0, level: "Easy", step: 0.5,
+                  pattern: ["L", " ", "R", " ", "L", " ", "R", " "], bpm: 80)
     }
     static let strumMediumAll: [Song] = (0..<12).map {
-        strumSong($0, level: "Medium", step: 0.5, slots: [0, 2, 3, 5, 6, 7], bassBeats: [0, 2], bpm: 92)
+        strumSong($0, level: "Medium", step: 0.5,
+                  pattern: ["R", "R", "L", "L", "R", "R", "L", "L"], bpm: 92)
     }
     static let strumHardAll: [Song] = (0..<12).map {
-        strumSong($0, level: "Hard", step: 0.25, slots: [0, 2, 4, 6, 7, 9, 11, 12, 14, 15],
-                  bassBeats: [0, 2], bpm: 104)
+        strumSong($0, level: "Hard", step: 0.25,
+                  pattern: ["R", "R", "L", " ", "R", "R", "L", " ",
+                            "R", "R", "L", " ", "R", "R", "L", " "], bpm: 104)
     }
 
     // MARK: - Lookup
