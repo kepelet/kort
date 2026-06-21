@@ -16,6 +16,7 @@ struct ContentView: View {
     @State private var patternsExpanded = false
     @State private var accompExpanded = false
     @State private var arpExpanded = false
+    @State private var strumExpanded = false
     @State private var showImporter = false
 
     enum Selection: Hashable {
@@ -80,6 +81,17 @@ struct ContentView: View {
             patternsFolder
             accompanimentFolder
             arpeggiosFolder
+            strummingFolder
+        }
+    }
+
+    private var strummingFolder: some View {
+        DisclosureGroup(isExpanded: $strumExpanded) {
+            subfolder("Easy", songs: Song.strumEasyAll, icon: "1.circle")
+            subfolder("Medium", songs: Song.strumMediumAll, icon: "2.circle")
+            subfolder("Hard", songs: Song.strumHardAll, icon: "3.circle")
+        } label: {
+            Label("Strumming", systemImage: "folder")
         }
     }
 

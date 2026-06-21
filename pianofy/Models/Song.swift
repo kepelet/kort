@@ -363,6 +363,45 @@ extension Song {
             hard:   arpSong(m, level: "Hard",   leftOctaves: 2, leftLength: 16, leftStep: 0.25, leftBase: 36, bpm: 96))
     }
 
+    // MARK: - Strumming patterns
+
+    /// Guitar-style strumming on piano: a left-hand bass with the right-hand
+    /// chord struck on a down/up strum rhythm, over I – V – vi – IV.
+    private static func strumSong(_ pc: Int, level: String, step: Double, slots: [Int],
+                                  bassBeats: [Double], bpm: Double) -> Song {
+        var notes: [SongNote] = []
+        for (bar, chord) in popProgression.enumerated() {
+            let t = Double(bar) * 4
+            let bass = 36 + pc + chord.0
+            for b in bassBeats {
+                notes.append(SongNote(note: bass, start: t + b, duration: 0.9, hand: .left))
+            }
+            let voicing = triad(pc, rootOffset: chord.0, intervals: chord.1, base: 60)
+            for s in slots {
+                for n in voicing {
+                    notes.append(SongNote(note: n, start: t + Double(s) * step,
+                                          duration: step * 0.9, hand: .right))
+                }
+            }
+        }
+        return Song(title: "\(PianoKey.pitchNames[pc]) Major", composer: "Strumming \(level)",
+                    bpm: bpm, notes: notes, showsChordNames: true,
+                    key: .make(tonicPC: pc, isMajor: true))
+    }
+
+    // Easy: down-strums on every beat. Medium: the classic D-DU-UDU pattern.
+    // Hard: a driving sixteenth-note strum.
+    static let strumEasyAll: [Song] = (0..<12).map {
+        strumSong($0, level: "Easy", step: 0.5, slots: [0, 2, 4, 6], bassBeats: [0], bpm: 80)
+    }
+    static let strumMediumAll: [Song] = (0..<12).map {
+        strumSong($0, level: "Medium", step: 0.5, slots: [0, 2, 3, 5, 6, 7], bassBeats: [0, 2], bpm: 92)
+    }
+    static let strumHardAll: [Song] = (0..<12).map {
+        strumSong($0, level: "Hard", step: 0.25, slots: [0, 2, 4, 6, 7, 9, 11, 12, 14, 15],
+                  bassBeats: [0, 2], bpm: 104)
+    }
+
     // MARK: - Lookup
 
     /// Every selectable practice item, for id lookup.
@@ -371,6 +410,7 @@ extension Song {
             + patternsEasy + patternsMedium + patternsHard
             + accompEasyAll + accompMediumAll + accompHardAll + accompBalladAll
             + arpeggios.flatMap { [$0.easy, $0.medium, $0.hard] }
+            + strumEasyAll + strumMediumAll + strumHardAll
     }
 
     static func find(id: UUID) -> Song? {
