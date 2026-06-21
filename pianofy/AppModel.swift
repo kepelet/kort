@@ -40,6 +40,9 @@ final class AppModel {
     /// Show the note name on every key.
     var showKeyLabels = true
 
+    /// Show the running music-sheet (notation) view on top.
+    var showSheet = true
+
     // Keyboard layout customization (trackpad pinch + drag handle).
     var widthZoom: Double = 1      // 1...6 — horizontal zoom; >1 enables scrolling
     var keyHeight: Double = 160    // 80...420 — keyboard height in points

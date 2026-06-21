@@ -24,6 +24,17 @@ struct PlayerView: View {
         VStack(spacing: 0) {
             transportBar
 
+            if model.showSheet {
+                MusicSheetView()
+                    .frame(height: 170)
+                    .overlay(alignment: .topLeading) {
+                        Text("Sheet")
+                            .font(.caption2).foregroundStyle(.secondary)
+                            .padding(4)
+                    }
+                Divider()
+            }
+
             GeometryReader { geo in
                 let baseWidth = geo.size.width
                 let contentWidth = max(baseWidth, baseWidth * model.widthZoom)
@@ -138,6 +149,12 @@ struct PlayerView: View {
             .onChange(of: model.mode) { _, _ in model.stop() }
 
             Spacer()
+
+            Toggle(isOn: $model.showSheet) {
+                Label("Sheet", systemImage: "music.note.list")
+            }
+            .toggleStyle(.button)
+            .help("Show or hide the running music sheet")
 
             Toggle(isOn: $model.showKeyLabels) {
                 Label("Labels", systemImage: "textformat.size")
