@@ -87,9 +87,9 @@ struct ContentView: View {
 
     private var strummingFolder: some View {
         DisclosureGroup(isExpanded: $strumExpanded) {
-            subfolder("Easy", songs: Song.strumEasyAll, icon: "1.circle")
-            subfolder("Medium", songs: Song.strumMediumAll, icon: "2.circle")
-            subfolder("Hard", songs: Song.strumHardAll, icon: "3.circle")
+            ForEach(Song.strumming, id: \.name) { mood in
+                moodFolder(mood)
+            }
         } label: {
             Label("Strumming", systemImage: "folder")
         }
@@ -98,14 +98,14 @@ struct ContentView: View {
     private var arpeggiosFolder: some View {
         DisclosureGroup(isExpanded: $arpExpanded) {
             ForEach(Song.arpeggios, id: \.name) { mood in
-                arpMoodFolder(mood)
+                moodFolder(mood)
             }
         } label: {
             Label("Arpeggios", systemImage: "folder")
         }
     }
 
-    private func arpMoodFolder(_ mood: Song.ArpeggioMood) -> some View {
+    private func moodFolder(_ mood: Song.MoodSet) -> some View {
         DisclosureGroup {
             Label("Easy", systemImage: "1.circle").tag(Selection.song(mood.easy.id))
             Label("Medium", systemImage: "2.circle").tag(Selection.song(mood.medium.id))

@@ -301,7 +301,8 @@ extension Song {
         let progression: [(Int, [Int])]   // (root offset, chord intervals)
     }
 
-    struct ArpeggioMood {
+    /// A mood with easy / medium / hard variations (used by arpeggios & strumming).
+    struct MoodSet {
         let name: String
         let icon: String
         let easy: Song
@@ -355,8 +356,8 @@ extension Song {
                     key: .make(tonicPC: m.tonicPC, isMajor: m.isMajor))
     }
 
-    static let arpeggios: [ArpeggioMood] = moods.map { m in
-        ArpeggioMood(
+    static let arpeggios: [MoodSet] = moods.map { m in
+        MoodSet(
             name: m.name, icon: m.icon,
             easy:   arpSong(m, level: "Easy",   leftOctaves: 1, leftLength: 8,  leftStep: 0.5,  leftBase: 48, bpm: 72),
             medium: arpSong(m, level: "Medium", leftOctaves: 2, leftLength: 8,  leftStep: 0.5,  leftBase: 36, bpm: 84),
@@ -365,46 +366,35 @@ extension Song {
 
     // MARK: - Strumming patterns
 
-    /// Hand-alternation strumming on piano: a "R R L L" style groove where the
-    /// right hand strums the chord and the left hand plays a full root-fifth-
-    /// octave bass, over I – V – vi – IV. `pattern` is the per-slot hand
-    /// ("R", "L", or " " for a rest).
-    private static func strumSong(_ pc: Int, level: String, step: Double,
-                                  pattern: [Character], bpm: Double) -> Song {
+    /// Continuous R-L-R-L hand alternation: right hand strums the chord, left
+    /// hand answers with a full root-fifth-octave bass, every subdivision.
+    /// Difficulty raises the subdivision (quarter → eighth → sixteenth).
+    private static func strumSong(_ m: Mood, level: String, step: Double, bpm: Double) -> Song {
+        let length = Int((4.0 / step).rounded())
         var notes: [SongNote] = []
-        for (bar, chord) in popProgression.enumerated() {
+        for (bar, chord) in m.progression.enumerated() {
             let t = Double(bar) * 4
-            let bassRoot = 36 + pc + chord.0
+            let bassRoot = 36 + m.tonicPC + chord.0
             let bass = [bassRoot, bassRoot + 7, bassRoot + 12]      // root, fifth, octave
-            let voicing = triad(pc, rootOffset: chord.0, intervals: chord.1, base: 60)
-            for (i, hand) in pattern.enumerated() {
-                let start = t + Double(i) * step
-                let group = hand == "R" ? voicing : (hand == "L" ? bass : [])
-                for n in group {
-                    notes.append(SongNote(note: n, start: start, duration: step * 0.9,
-                                          hand: hand == "R" ? .right : .left))
+            let voicing = chord.1.map { 60 + m.tonicPC + chord.0 + $0 }
+            for i in 0..<length {
+                let right = i % 2 == 0
+                for n in (right ? voicing : bass) {
+                    notes.append(SongNote(note: n, start: t + Double(i) * step,
+                                          duration: step * 0.9, hand: right ? .right : .left))
                 }
             }
         }
-        return Song(title: "\(PianoKey.pitchNames[pc]) Major", composer: "Strumming \(level)",
-                    bpm: bpm, notes: notes, showsChordNames: true,
-                    key: .make(tonicPC: pc, isMajor: true))
+        return Song(title: "\(m.name) \(level)", composer: "Strumming", bpm: bpm, notes: notes,
+                    showsChordNames: true, key: .make(tonicPC: m.tonicPC, isMajor: m.isMajor))
     }
 
-    // Easy: bass / chord alternation (L R L R). Medium: R R L L groove.
-    // Hard: driving sixteenth-note "R R L ·" pattern.
-    static let strumEasyAll: [Song] = (0..<12).map {
-        strumSong($0, level: "Easy", step: 0.5,
-                  pattern: ["L", " ", "R", " ", "L", " ", "R", " "], bpm: 80)
-    }
-    static let strumMediumAll: [Song] = (0..<12).map {
-        strumSong($0, level: "Medium", step: 0.5,
-                  pattern: ["R", "R", "L", "L", "R", "R", "L", "L"], bpm: 92)
-    }
-    static let strumHardAll: [Song] = (0..<12).map {
-        strumSong($0, level: "Hard", step: 0.25,
-                  pattern: ["R", "R", "L", " ", "R", "R", "L", " ",
-                            "R", "R", "L", " ", "R", "R", "L", " "], bpm: 104)
+    static let strumming: [MoodSet] = moods.map { m in
+        MoodSet(
+            name: m.name, icon: m.icon,
+            easy:   strumSong(m, level: "Easy",   step: 1.0,  bpm: 80),   // quarter-note R L R L
+            medium: strumSong(m, level: "Medium", step: 0.5,  bpm: 92),   // eighth-note R L R L
+            hard:   strumSong(m, level: "Hard",   step: 0.25, bpm: 104))  // sixteenth-note R L R L
     }
 
     // MARK: - Lookup
@@ -415,7 +405,7 @@ extension Song {
             + patternsEasy + patternsMedium + patternsHard
             + accompEasyAll + accompMediumAll + accompHardAll + accompBalladAll
             + arpeggios.flatMap { [$0.easy, $0.medium, $0.hard] }
-            + strumEasyAll + strumMediumAll + strumHardAll
+            + strumming.flatMap { [$0.easy, $0.medium, $0.hard] }
     }
 
     static func find(id: UUID) -> Song? {
