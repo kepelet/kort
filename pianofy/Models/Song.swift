@@ -40,6 +40,8 @@ struct Song: Identifiable {
     let notes: [SongNote]
     /// Draw the big chord name over each falling group (chord drills only).
     var showsChordNames = false
+    /// Key for notation spelling; nil = neutral (C major, sharps for chromatics).
+    var key: KeySignature? = nil
 
     /// Total length in beats (with a little tail so the last note clears the screen).
     var lengthInBeats: Double {
@@ -73,7 +75,8 @@ extension Song {
             notes.append(SongNote(note: pitch, start: t, duration: dur * 0.95, hand: .right))
             t += dur
         }
-        return Song(title: "Ode to Joy", composer: "Beethoven", bpm: 100, notes: notes)
+        return Song(title: "Ode to Joy", composer: "Beethoven", bpm: 100, notes: notes,
+                    key: .cMajor)
     }()
 
     static let library: [Song] = [.odeToJoy]
@@ -93,7 +96,8 @@ extension Song {
         for (i, p) in pitches.enumerated() {
             notes.append(SongNote(note: p, start: Double(i) * 0.5, duration: 0.45, hand: .right))
         }
-        return Song(title: "\(PianoKey.pitchNames[pc]) \(quality)", composer: "Scale", bpm: 90, notes: notes)
+        return Song(title: "\(PianoKey.pitchNames[pc]) \(quality)", composer: "Scale", bpm: 90,
+                    notes: notes, key: .make(tonicPC: pc, isMajor: quality == "Major"))
     }
 
     /// Every major then every minor scale, chromatically from C.
@@ -153,7 +157,8 @@ extension Song {
             notes.append(SongNote(note: r[i], start: t, duration: step * 0.9, hand: .right))
             notes.append(SongNote(note: l[i], start: t, duration: step * 0.9, hand: .left))
         }
-        return Song(title: "\(PianoKey.pitchNames[pc]) Major", composer: "\(level) pattern", bpm: bpm, notes: notes)
+        return Song(title: "\(PianoKey.pitchNames[pc]) Major", composer: "\(level) pattern", bpm: bpm,
+                    notes: notes, key: .make(tonicPC: pc, isMajor: true))
     }
 
     /// Easy: hands play the scale in parallel, an octave apart, slowly.
@@ -205,7 +210,7 @@ extension Song {
             }
         }
         return Song(title: accompTitle(pc), composer: "Block chords", bpm: 80,
-                    notes: notes, showsChordNames: true)
+                    notes: notes, showsChordNames: true, key: .make(tonicPC: pc, isMajor: true))
     }
 
     /// Medium: 3/4 waltz — bass on beat 1, chord on beats 2 and 3.
@@ -222,7 +227,7 @@ extension Song {
             }
         }
         return Song(title: accompTitle(pc), composer: "Waltz bass-chord", bpm: 120,
-                    notes: notes, showsChordNames: true)
+                    notes: notes, showsChordNames: true, key: .make(tonicPC: pc, isMajor: true))
     }
 
     /// Hard: Alberti bass (left hand) under sustained right-hand chords.
@@ -241,7 +246,7 @@ extension Song {
             }
         }
         return Song(title: accompTitle(pc), composer: "Alberti bass", bpm: 100,
-                    notes: notes, showsChordNames: true)
+                    notes: notes, showsChordNames: true, key: .make(tonicPC: pc, isMajor: true))
     }
 
     /// Minor-key pop progression i – VI – III – VII (e.g. Am – F – C – G).
@@ -270,7 +275,8 @@ extension Song {
             }
         }
         return Song(title: "\(PianoKey.pitchNames[pc]) \(quality)", composer: "Broken-chord ballad",
-                    bpm: 84, notes: notes, showsChordNames: true)
+                    bpm: 84, notes: notes, showsChordNames: true,
+                    key: .make(tonicPC: pc, isMajor: quality == "Major"))
     }
 
     static let accompEasyAll: [Song]   = (0..<12).map { accompEasy($0) }
