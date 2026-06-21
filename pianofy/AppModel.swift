@@ -53,6 +53,7 @@ final class AppModel {
     var song: Song = .odeToJoy
     var mode: PlayMode = .practice
     var isPlaying = false
+    var loopEnabled = false           // restart at the end instead of stopping
     var playhead: Double = -2         // beats; starts before 0 for a count-in
     var tempoScale: Double = 1.0      // 0.25 ... 1.5
 
@@ -167,8 +168,17 @@ final class AppModel {
         if mode == .practice { advancePracticeGate() }
 
         if playhead >= song.lengthInBeats {
-            stop()
+            if loopEnabled { rewind() } else { stop() }
         }
+    }
+
+    /// Restart from the top without stopping playback (loop mode).
+    private func rewind() {
+        playhead = -leadInBeats
+        chordIndex = 0
+        scheduledOff.removeAll()
+        releaseAllSongNotes()
+        lastTickDate = nil   // reseed dt so the loop point doesn't jump
     }
 
     // MARK: - Listen mode (auto-play)

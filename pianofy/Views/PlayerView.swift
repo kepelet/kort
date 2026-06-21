@@ -123,6 +123,13 @@ struct PlayerView: View {
             }
             .disabled(model.mode == .freePlay)
 
+            Toggle(isOn: $model.loopEnabled) {
+                Image(systemName: "repeat")
+            }
+            .toggleStyle(.button)
+            .disabled(model.mode == .freePlay)
+            .help("Loop the practice until you press stop")
+
             Picker("Mode", selection: $model.mode) {
                 ForEach(PlayMode.allCases) { Text($0.label).tag($0) }
             }
