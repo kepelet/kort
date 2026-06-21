@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import UniformTypeIdentifiers
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
@@ -14,6 +15,7 @@ struct ContentView: View {
     @State private var chordsExpanded = false
     @State private var patternsExpanded = false
     @State private var accompExpanded = false
+    @State private var showImporter = false
 
     enum Selection: Hashable {
         case song(UUID)
@@ -24,10 +26,21 @@ struct ContentView: View {
         NavigationSplitView {
             List(selection: $selection) {
                 songsSection
+                if !model.importedSongs.isEmpty { importedSection }
                 practiceSection
             }
             .navigationTitle("Pianofy")
             .frame(minWidth: 220)
+            .toolbar {
+                Button("Load MIDI", systemImage: "square.and.arrow.down") { showImporter = true }
+            }
+            .fileImporter(isPresented: $showImporter,
+                          allowedContentTypes: [.midi], allowsMultipleSelection: false) { result in
+                if case .success(let urls) = result, let url = urls.first,
+                   let song = model.importMIDI(from: url) {
+                    selection = .song(song.id)
+                }
+            }
         } detail: {
             PlayerView()
                 .frame(minWidth: 640, minHeight: 480)
@@ -42,6 +55,15 @@ struct ContentView: View {
         Section("Songs") {
             ForEach(Song.library) { song in
                 Label(song.title, systemImage: "music.note")
+                    .tag(Selection.song(song.id))
+            }
+        }
+    }
+
+    private var importedSection: some View {
+        Section("Imported") {
+            ForEach(model.importedSongs) { song in
+                Label(song.title, systemImage: "doc.badge.plus")
                     .tag(Selection.song(song.id))
             }
         }
@@ -111,7 +133,7 @@ struct ContentView: View {
     private func apply(_ selection: Selection?) {
         switch selection {
         case .song(let id):
-            if let song = Song.find(id: id) {
+            if let song = model.importedSongs.first(where: { $0.id == id }) ?? Song.find(id: id) {
                 model.mode = .practice
                 model.loadSong(song)
             }

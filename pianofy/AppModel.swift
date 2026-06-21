@@ -66,6 +66,19 @@ final class AppModel {
     // Hardware status
     var connectedSources = 0
 
+    /// Songs loaded from .mid files chosen by the user.
+    var importedSongs: [Song] = []
+
+    /// Parse a user-picked MIDI file and add it to the library.
+    @discardableResult
+    func importMIDI(from url: URL) -> Song? {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        guard let song = MIDIFileImporter.song(from: url) else { return nil }
+        importedSongs.append(song)
+        return song
+    }
+
     /// In practice mode, the notes the player must press right now to advance.
     /// Empty in every other mode, so no key is ever stuck highlighted.
     var requiredNotes: Set<Int> {
