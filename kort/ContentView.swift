@@ -2,7 +2,7 @@
 //  ContentView.swift
 //  kort
 //
-//  Home: a sidebar of songs + practice material, with the player on the right.
+//  Home: a sidebar of practice material, with the player on the right.
 //
 
 import SwiftUI
@@ -10,7 +10,7 @@ import UniformTypeIdentifiers
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
-    @State private var selection: Selection? = .song(Song.library.first!.id)
+    @State private var selection: Selection? = .freePlay
     @State private var scalesExpanded = false
     @State private var chordsExpanded = false
     @State private var patternsExpanded = false
@@ -27,7 +27,6 @@ struct ContentView: View {
     var body: some View {
         NavigationSplitView {
             List(selection: $selection) {
-                songsSection
                 if !model.importedSongs.isEmpty { importedSection }
                 practiceSection
             }
@@ -52,15 +51,6 @@ struct ContentView: View {
     }
 
     // MARK: - Sidebar sections
-
-    private var songsSection: some View {
-        Section("Songs") {
-            ForEach(Song.library) { song in
-                Label(song.title, systemImage: "music.note")
-                    .tag(Selection.song(song.id))
-            }
-        }
-    }
 
     private var importedSection: some View {
         Section("Imported") {
