@@ -20,3 +20,6 @@ xcuserdata/
 # Accio / CocoaPods / Carthage
 Pods/
 Carthage/Build/
+
+# Claude Code (local/personal settings)
+.claude/settings.local.json
