@@ -65,7 +65,7 @@ struct PlayerView: View {
             }
         }
         .background(.black)
-        .navigationTitle(model.song.title)
+        .navigationTitle(model.mode == .freePlay ? "Free Play" : model.song.title)
     }
 
     // MARK: - Gestures
