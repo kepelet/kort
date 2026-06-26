@@ -1,6 +1,6 @@
 //
-//  pianofyApp.swift
-//  pianofy
+//  kortApp.swift
+//  kort
 //
 //  Created by Ervan Roni Fahrudi on 20/06/26.
 //
@@ -8,7 +8,7 @@
 import SwiftUI
 
 @main
-struct pianofyApp: App {
+struct kortApp: App {
     @State private var model = AppModel()
 
     var body: some Scene {

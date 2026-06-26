@@ -1,13 +1,13 @@
 //
-//  pianofyUITestsLaunchTests.swift
-//  pianofyUITests
+//  kortUITestsLaunchTests.swift
+//  kortUITests
 //
 //  Created by Ervan Roni Fahrudi on 20/06/26.
 //
 
 import XCTest
 
-final class pianofyUITestsLaunchTests: XCTestCase {
+final class kortUITestsLaunchTests: XCTestCase {
 
     override class var runsForEachTargetApplicationUIConfiguration: Bool {
         true

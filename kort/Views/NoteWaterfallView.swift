@@ -1,6 +1,6 @@
 //
 //  NoteWaterfallView.swift
-//  pianofy
+//  kort
 //
 //  The Synthesia-style "note highway": notes fall from the top and reach the
 //  keyboard (the hit line at the bottom) exactly at their start beat. Drawn

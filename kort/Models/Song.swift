@@ -1,6 +1,6 @@
 //
 //  Song.swift
-//  pianofy
+//  kort
 //
 //  Lightweight song model. A song is a list of timed notes (in beats).
 //  This is intentionally simple so it can later be populated by a Standard

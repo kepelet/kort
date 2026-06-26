@@ -1,6 +1,6 @@
 //
 //  MIDIInputEngine.swift
-//  pianofy
+//  kort
 //
 //  CoreMIDI wrapper that listens to every connected MIDI source and reports
 //  note-on / note-off events. Callbacks fire on a CoreMIDI thread, so the
@@ -20,12 +20,12 @@ final class MIDIInputEngine {
     var onSourcesChanged: ((Int) -> Void)?
 
     func start() {
-        MIDIClientCreateWithBlock("PianofyClient" as CFString, &client) { [weak self] _ in
+        MIDIClientCreateWithBlock("KortClient" as CFString, &client) { [weak self] _ in
             // Setup changed (device plugged/unplugged) — reconnect everything.
             self?.connectAllSources()
         }
 
-        MIDIInputPortCreateWithBlock(client, "PianofyInput" as CFString, &inputPort) { [weak self] packetList, _ in
+        MIDIInputPortCreateWithBlock(client, "KortInput" as CFString, &inputPort) { [weak self] packetList, _ in
             self?.handle(packetList)
         }
 

@@ -1,6 +1,6 @@
 //
 //  PlayerView.swift
-//  pianofy
+//  kort
 //
 //  Combines the falling-note waterfall and the keyboard with a transport bar.
 //  The waterfall and keyboard share one horizontal ScrollView so they stay

@@ -1,6 +1,6 @@
 //
 //  KeySignature.swift
-//  pianofy
+//  kort
 //
 //  Professional pitch spelling. Given a key, every MIDI note is placed on the
 //  correct staff letter with the correct accidental: notes in the key carry no

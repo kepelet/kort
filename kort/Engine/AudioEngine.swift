@@ -1,6 +1,6 @@
 //
 //  AudioEngine.swift
-//  pianofy
+//  kort
 //
 //  Polyphonic piano playback via AVAudioUnitSampler. Loads the system DLS
 //  sound bank (General MIDI program 0 = Acoustic Grand Piano). If that bank

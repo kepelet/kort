@@ -1,6 +1,6 @@
 //
 //  MusicSheetView.swift
-//  pianofy
+//  kort
 //
 //  A real-time running grand staff with professional engraving: clefs, the
 //  song's key signature, time signature, barlines, correct enharmonic note

@@ -1,6 +1,6 @@
 //
 //  PianoKeyboardView.swift
-//  pianofy
+//  kort
 //
 //  A rendered, mouse/trackpad-playable piano. White keys are tiled in an
 //  HStack (reliable hit-testing); black keys are positioned on top. Keys

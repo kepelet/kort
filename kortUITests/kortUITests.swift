@@ -1,13 +1,13 @@
 //
-//  pianofyUITests.swift
-//  pianofyUITests
+//  kortUITests.swift
+//  kortUITests
 //
 //  Created by Ervan Roni Fahrudi on 20/06/26.
 //
 
 import XCTest
 
-final class pianofyUITests: XCTestCase {
+final class kortUITests: XCTestCase {
 
     override func setUpWithError() throws {
         // Put setup code here. This method is called before the invocation of each test method in the class.

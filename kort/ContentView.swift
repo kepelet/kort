@@ -1,6 +1,6 @@
 //
 //  ContentView.swift
-//  pianofy
+//  kort
 //
 //  Home: a sidebar of songs + practice material, with the player on the right.
 //
@@ -31,7 +31,7 @@ struct ContentView: View {
                 if !model.importedSongs.isEmpty { importedSection }
                 practiceSection
             }
-            .navigationTitle("Pianofy")
+            .navigationTitle("Kort")
             .frame(minWidth: 220)
             .toolbar {
                 Button("Load MIDI", systemImage: "square.and.arrow.down") { showImporter = true }

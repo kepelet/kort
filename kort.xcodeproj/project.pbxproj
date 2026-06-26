@@ -12,37 +12,37 @@
 			containerPortal = A246CA2F2FE6ED9A002A0808 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = A246CA362FE6ED9A002A0808;
-			remoteInfo = pianofy;
+			remoteInfo = kort;
 		};
 		A246CA4F2FE6ED9B002A0808 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = A246CA2F2FE6ED9A002A0808 /* Project object */;
 			proxyType = 1;
 			remoteGlobalIDString = A246CA362FE6ED9A002A0808;
-			remoteInfo = pianofy;
+			remoteInfo = kort;
 		};
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		A246CA372FE6ED9A002A0808 /* pianofy.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = pianofy.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		A246CA442FE6ED9B002A0808 /* pianofyTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = pianofyTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		A246CA4E2FE6ED9B002A0808 /* pianofyUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = pianofyUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A246CA372FE6ED9A002A0808 /* kort.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = kort.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		A246CA442FE6ED9B002A0808 /* kortTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = kortTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A246CA4E2FE6ED9B002A0808 /* kortUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = kortUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		A246CA392FE6ED9A002A0808 /* pianofy */ = {
+		A246CA392FE6ED9A002A0808 /* kort */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = pianofy;
+			path = kort;
 			sourceTree = "<group>";
 		};
-		A246CA472FE6ED9B002A0808 /* pianofyTests */ = {
+		A246CA472FE6ED9B002A0808 /* kortTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = pianofyTests;
+			path = kortTests;
 			sourceTree = "<group>";
 		};
-		A246CA512FE6ED9B002A0808 /* pianofyUITests */ = {
+		A246CA512FE6ED9B002A0808 /* kortUITests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
-			path = pianofyUITests;
+			path = kortUITests;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -75,9 +75,9 @@
 		A246CA2E2FE6ED9A002A0808 = {
 			isa = PBXGroup;
 			children = (
-				A246CA392FE6ED9A002A0808 /* pianofy */,
-				A246CA472FE6ED9B002A0808 /* pianofyTests */,
-				A246CA512FE6ED9B002A0808 /* pianofyUITests */,
+				A246CA392FE6ED9A002A0808 /* kort */,
+				A246CA472FE6ED9B002A0808 /* kortTests */,
+				A246CA512FE6ED9B002A0808 /* kortUITests */,
 				A246CA382FE6ED9A002A0808 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -85,9 +85,9 @@
 		A246CA382FE6ED9A002A0808 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				A246CA372FE6ED9A002A0808 /* pianofy.app */,
-				A246CA442FE6ED9B002A0808 /* pianofyTests.xctest */,
-				A246CA4E2FE6ED9B002A0808 /* pianofyUITests.xctest */,
+				A246CA372FE6ED9A002A0808 /* kort.app */,
+				A246CA442FE6ED9B002A0808 /* kortTests.xctest */,
+				A246CA4E2FE6ED9B002A0808 /* kortUITests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -95,9 +95,9 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		A246CA362FE6ED9A002A0808 /* pianofy */ = {
+		A246CA362FE6ED9A002A0808 /* kort */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A246CA582FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "pianofy" */;
+			buildConfigurationList = A246CA582FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "kort" */;
 			buildPhases = (
 				A246CA332FE6ED9A002A0808 /* Sources */,
 				A246CA342FE6ED9A002A0808 /* Frameworks */,
@@ -108,18 +108,18 @@
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				A246CA392FE6ED9A002A0808 /* pianofy */,
+				A246CA392FE6ED9A002A0808 /* kort */,
 			);
-			name = pianofy;
+			name = kort;
 			packageProductDependencies = (
 			);
-			productName = pianofy;
-			productReference = A246CA372FE6ED9A002A0808 /* pianofy.app */;
+			productName = kort;
+			productReference = A246CA372FE6ED9A002A0808 /* kort.app */;
 			productType = "com.apple.product-type.application";
 		};
-		A246CA432FE6ED9B002A0808 /* pianofyTests */ = {
+		A246CA432FE6ED9B002A0808 /* kortTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A246CA5B2FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "pianofyTests" */;
+			buildConfigurationList = A246CA5B2FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "kortTests" */;
 			buildPhases = (
 				A246CA402FE6ED9B002A0808 /* Sources */,
 				A246CA412FE6ED9B002A0808 /* Frameworks */,
@@ -131,18 +131,18 @@
 				A246CA462FE6ED9B002A0808 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A246CA472FE6ED9B002A0808 /* pianofyTests */,
+				A246CA472FE6ED9B002A0808 /* kortTests */,
 			);
-			name = pianofyTests;
+			name = kortTests;
 			packageProductDependencies = (
 			);
-			productName = pianofyTests;
-			productReference = A246CA442FE6ED9B002A0808 /* pianofyTests.xctest */;
+			productName = kortTests;
+			productReference = A246CA442FE6ED9B002A0808 /* kortTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
-		A246CA4D2FE6ED9B002A0808 /* pianofyUITests */ = {
+		A246CA4D2FE6ED9B002A0808 /* kortUITests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = A246CA5E2FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "pianofyUITests" */;
+			buildConfigurationList = A246CA5E2FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "kortUITests" */;
 			buildPhases = (
 				A246CA4A2FE6ED9B002A0808 /* Sources */,
 				A246CA4B2FE6ED9B002A0808 /* Frameworks */,
@@ -154,13 +154,13 @@
 				A246CA502FE6ED9B002A0808 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				A246CA512FE6ED9B002A0808 /* pianofyUITests */,
+				A246CA512FE6ED9B002A0808 /* kortUITests */,
 			);
-			name = pianofyUITests;
+			name = kortUITests;
 			packageProductDependencies = (
 			);
-			productName = pianofyUITests;
-			productReference = A246CA4E2FE6ED9B002A0808 /* pianofyUITests.xctest */;
+			productName = kortUITests;
+			productReference = A246CA4E2FE6ED9B002A0808 /* kortUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
 /* End PBXNativeTarget section */
@@ -186,7 +186,7 @@
 					};
 				};
 			};
-			buildConfigurationList = A246CA322FE6ED9A002A0808 /* Build configuration list for PBXProject "pianofy" */;
+			buildConfigurationList = A246CA322FE6ED9A002A0808 /* Build configuration list for PBXProject "kort" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -200,9 +200,9 @@
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				A246CA362FE6ED9A002A0808 /* pianofy */,
-				A246CA432FE6ED9B002A0808 /* pianofyTests */,
-				A246CA4D2FE6ED9B002A0808 /* pianofyUITests */,
+				A246CA362FE6ED9A002A0808 /* kort */,
+				A246CA432FE6ED9B002A0808 /* kortTests */,
+				A246CA4D2FE6ED9B002A0808 /* kortUITests */,
 			);
 		};
 /* End PBXProject section */
@@ -258,12 +258,12 @@
 /* Begin PBXTargetDependency section */
 		A246CA462FE6ED9B002A0808 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = A246CA362FE6ED9A002A0808 /* pianofy */;
+			target = A246CA362FE6ED9A002A0808 /* kort */;
 			targetProxy = A246CA452FE6ED9B002A0808 /* PBXContainerItemProxy */;
 		};
 		A246CA502FE6ED9B002A0808 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = A246CA362FE6ED9A002A0808 /* pianofy */;
+			target = A246CA362FE6ED9A002A0808 /* kort */;
 			targetProxy = A246CA4F2FE6ED9B002A0808 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
@@ -405,7 +405,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.pianofy;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.kort;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -435,7 +435,7 @@
 					"@executable_path/../Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.pianofy;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.kort;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				REGISTER_APP_GROUPS = YES;
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
@@ -456,14 +456,14 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.pianofyTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.kortTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/pianofy.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/pianofy";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/kort.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/kort";
 			};
 			name = Debug;
 		};
@@ -476,14 +476,14 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 26.0;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.pianofyTests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.kortTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/pianofy.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/pianofy";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/kort.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/kort";
 			};
 			name = Release;
 		};
@@ -494,14 +494,14 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.pianofyUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.kortUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = pianofy;
+				TEST_TARGET_NAME = kort;
 			};
 			name = Debug;
 		};
@@ -512,21 +512,21 @@
 				CURRENT_PROJECT_VERSION = 1;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.pianofyUITests;
+				PRODUCT_BUNDLE_IDENTIFIER = com.sknvns.kortUITests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
 				SWIFT_VERSION = 5.0;
-				TEST_TARGET_NAME = pianofy;
+				TEST_TARGET_NAME = kort;
 			};
 			name = Release;
 		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		A246CA322FE6ED9A002A0808 /* Build configuration list for PBXProject "pianofy" */ = {
+		A246CA322FE6ED9A002A0808 /* Build configuration list for PBXProject "kort" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A246CA562FE6ED9B002A0808 /* Debug */,
@@ -535,7 +535,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A246CA582FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "pianofy" */ = {
+		A246CA582FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "kort" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A246CA592FE6ED9B002A0808 /* Debug */,
@@ -544,7 +544,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A246CA5B2FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "pianofyTests" */ = {
+		A246CA5B2FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "kortTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A246CA5C2FE6ED9B002A0808 /* Debug */,
@@ -553,7 +553,7 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		A246CA5E2FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "pianofyUITests" */ = {
+		A246CA5E2FE6ED9B002A0808 /* Build configuration list for PBXNativeTarget "kortUITests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
 				A246CA5F2FE6ED9B002A0808 /* Debug */,

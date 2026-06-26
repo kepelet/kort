@@ -1,6 +1,6 @@
 //
 //  AppModel.swift
-//  pianofy
+//  kort
 //
 //  Central observable state: live keyboard input (MIDI + mouse), the playback
 //  clock, and the practice/listen learning loop.

@@ -1,6 +1,6 @@
 //
 //  PianoKey.swift
-//  pianofy
+//  kort
 //
 //  Musical helpers for MIDI note numbers (0–127).
 //  Middle C = C4 = MIDI 60. A0 = 21, C8 = 108 (88-key range).

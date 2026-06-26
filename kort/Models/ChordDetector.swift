@@ -1,6 +1,6 @@
 //
 //  ChordDetector.swift
-//  pianofy
+//  kort
 //
 //  Names the chord currently being held by matching the set of pitch classes
 //  against common chord templates. Order-independent, so inversions match;

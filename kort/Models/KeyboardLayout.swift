@@ -1,6 +1,6 @@
 //
 //  KeyboardLayout.swift
-//  pianofy
+//  kort
 //
 //  Shared horizontal geometry for a piano keyboard. The keyboard view and the
 //  falling-note waterfall both use this so notes line up exactly with keys.

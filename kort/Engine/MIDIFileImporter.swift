@@ -1,6 +1,6 @@
 //
 //  MIDIFileImporter.swift
-//  pianofy
+//  kort
 //
 //  Minimal Standard MIDI File (.mid) parser → Song. Handles format 0/1 files
 //  with PPQ (ticks-per-quarter) division, note on/off pairing, running status,
