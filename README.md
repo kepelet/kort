@@ -39,3 +39,7 @@ xcodebuild -project kort.xcodeproj -scheme kort -destination 'platform=iOS Simul
 ```sh
 xcodebuild -project kort.xcodeproj -scheme kort -destination 'platform=macOS' test
 ```
+
+## License
+
+Released under the [MIT License](LICENSE).
