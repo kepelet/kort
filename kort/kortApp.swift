@@ -17,6 +17,8 @@ struct kortApp: App {
                 .environment(model)
                 .preferredColorScheme(.dark)
         }
+        #if os(macOS)
         .windowStyle(.titleBar)
+        #endif
     }
 }
